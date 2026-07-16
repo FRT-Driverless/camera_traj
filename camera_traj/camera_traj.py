@@ -11,7 +11,7 @@ from rclpy.qos import qos_profile_sensor_data
 
 from message_filters import ApproximateTimeSynchronizer, Subscriber
 
-from std_msgs.msg import ColorRGBA, Bool
+from std_msgs.msg import ColorRGBA, Bool, UInt8
 from geometry_msgs.msg import Point, PointStamped
 from sensor_msgs.msg import CameraInfo, Image
 from visualization_msgs.msg import Marker, MarkerArray
@@ -211,6 +211,10 @@ class CameraTraj(Node):
             self.get_logger().warn("Using simulation time from /clock topic")
             self.get_logger().warn("Use this only when running this node with a bag started with --clock flag")
             self.get_logger().warn("-------------------------------------------------------------------------")
+
+        # Datalogger
+        self.cones_count_actual_for_datalogger_pub = self.create_publisher(UInt8, "/data_logger/cones_count_actual", 10)
+        self.cones_lap_count_for_datalogger_pub = self.create_publisher(UInt8, "/data_logger/lap_count", 10)
 
         self.get_logger().info("")
         self.get_logger().info("Ready!")
@@ -417,6 +421,8 @@ class CameraTraj(Node):
 
             self.get_logger().info("")
             self.get_logger().info(f"Map updated, active cones: {len(self.rolling_map.cone_map)}")
+            
+            self.publish_data_for_datalogger()
 
             if self.debug_output:
                 self.publish_active_map_as_marker_array()
@@ -424,6 +430,15 @@ class CameraTraj(Node):
         except Exception as e:
             self.get_logger().warn(f"Culling failed. Could not get TF from {self.world_frame} to {self.car_frame}: {e}")
             return
+
+    def publish_data_for_datalogger(self):
+        cones_count_actual_msg = UInt8()
+        cones_count_actual_msg.data = len(self.rolling_map.cone_map)
+        self.cones_count_actual_for_datalogger_pub.publish(cones_count_actual_msg)
+        
+        lap_count_msg = UInt8()
+        lap_count_msg.data = self.lap_counter
+        self.cones_lap_count_for_datalogger_pub.publish(lap_count_msg)
 
     def publish_active_map_as_marker_array(self):
         marker_array = MarkerArray()
