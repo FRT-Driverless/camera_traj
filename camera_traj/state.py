@@ -1,6 +1,6 @@
 from geometry_msgs.msg import TransformStamped
 
-from .missions import Mission
+from missions import Mission
 
 
 class State:

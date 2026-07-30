@@ -1,0 +1,11 @@
+#!/bin/bash
+
+VENV_PYTHON="@CMAKE_CURRENT_SOURCE_DIR@/.venv/bin/python"
+SCRIPT_PATH="@CMAKE_CURRENT_SOURCE_DIR@/camera_traj/camera_traj.py"
+
+if [ ! -e "$VENV_PYTHON" ]; then
+    echo "[Errore] Eseguibile Python non trovato al percorso: $VENV_PYTHON"
+    exit 1
+fi
+
+exec "$VENV_PYTHON" "$SCRIPT_PATH" "$@"

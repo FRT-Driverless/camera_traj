@@ -6,7 +6,7 @@ import rclpy
 from geometry_msgs.msg import PointStamped
 from tf2_geometry_msgs import do_transform_point
 
-from .geometry import Point2D, Point3D
+from geometry import Point2D, Point3D
 
 @dataclass
 class CameraInfo:
